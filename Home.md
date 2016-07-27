@@ -1,0 +1,131 @@
+# KestrelRateLimit
+
+
+KestrelRateLimit is an ASP.NET Core rate limiting solution designed to control the rate of requests that clients can make to a Web API or MVC app based on IP address or client ID. The KestrelRateLimit [NuGet package](https://www.nuget.org/packages/KestrelRateLimit/) contains an **IpRateLimitMiddleware** and a **ClientRateLimitMiddleware**, with each middleware you can set multiple limits for different scenarios like allowing an IP or Client to make a maximum number of calls in a time interval like per second, 15 minutes, etc. You can define these limits to address all requests made to an API or you can scope the limits to each API URL or HTTP verb and path.
+
+KestrelRateLimit targets .NET Framework 4.6 and .NET Standard 1.6. The package has the following dependencies: Microsoft.AspNetCore.Mvc 1.0 and NETStandard.Library 1.6.
+
+## IpRateLimitMiddleware
+
+### Setup
+
+**NuGet install**:
+
+`Install-Package KestrelRateLimit`
+
+**Startup.cs code**:
+
+```cs
+public void ConfigureServices(IServiceCollection services)
+{
+	// needed to load configuration from appsettings.json
+	services.AddOptions();
+
+	// needed to store rate limit counters and ip rules
+	services.AddMemoryCache();
+
+	//load general configuration from appsettings.json
+	services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimiting"));
+
+	//load ip rules from appsettings.json
+	services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
+
+	// inject counter and rules stores
+	services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
+	services.AddSingleton<IRateLimitCounterStore, MemoryCacheRateLimitCounterStore>();
+
+	// Add framework services.
+	services.AddMvc();
+}
+
+public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+{
+	loggerFactory.AddConsole(Configuration.GetSection("Logging"));
+	loggerFactory.AddDebug();
+
+	app.UseIpRateLimiting();
+
+	app.UseMvc();
+}
+```
+
+You should register the middleware before any other components except loggerFactory. 
+
+**Configuration and general rules appsettings.json**:
+
+```json
+  "IpRateLimiting": {
+    "EnableEndpointRateLimiting": false,
+    "RealIpHeader": "X-Real-IP",
+    "ClientIdHeader": "X-ClientId",
+    "HttpStatusCode": 429,
+    "IpWhitelist": [ "127.0.0.1", "::1/10", "192.168.0.0/24" ],
+    "EndpointWhitelist": [ "get:/api/license", "*:/api/status" ],
+    "ClientWhitelist": [ "dev-id-1", "dev-id-2" ],
+    "GeneralRules": [
+      {
+        "Endpoint": "*",
+        "Period": "1s",
+        "Limit": 2
+      },
+      {
+        "Endpoint": "*",
+        "Period": "15m",
+        "Limit": 100
+      },
+      {
+        "Endpoint": "*",
+        "Period": "12h",
+        "Limit": 1000
+      },
+      {
+        "Endpoint": "*",
+        "Period": "7d",
+        "Limit": 10000
+      }
+    ]
+  }
+```
+
+**Override general rules for specific IPs appsettings.json**:
+```json
+ "IpRateLimitPolicies": {
+    "IpRules": [
+      {
+        "Ip": "84.247.85.224",
+        "Rules": [
+          {
+            "Endpoint": "*",
+            "Period": "1s",
+            "Limit": 10
+          },
+          {
+            "Endpoint": "*",
+            "Period": "15m",
+            "Limit": 200
+          }
+        ]
+      },
+      {
+        "Ip": "192.168.3.22/25",
+        "Rules": [
+          {
+            "Endpoint": "*",
+            "Period": "1s",
+            "Limit": 5
+          },
+          {
+            "Endpoint": "*",
+            "Period": "15m",
+            "Limit": 150
+          },
+          {
+            "Endpoint": "*",
+            "Period": "12h",
+            "Limit": 500
+          }
+        ]
+      }
+    ]
+  }
+```
