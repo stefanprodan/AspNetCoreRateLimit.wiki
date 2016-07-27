@@ -155,26 +155,26 @@ Examples:
 Rate limit all endpoints to 5 calls per second: 
 ```json
 {
-"Endpoint": "*",
-"Period": "1s",
-"Limit": 5
+ "Endpoint": "*",
+ "Period": "1s",
+ "Limit": 5
 }
 ```
 
 Rate limit any call to `/api/values` to 5 calls per 15 minutes: 
 ```json
 {
-"Endpoint": "*:/api/values",
-"Period": "15m",
-"Limit": 5
+ "Endpoint": "*:/api/values",
+ "Period": "15m",
+ "Limit": 5
 }
 ```
 
 Rate limit GET call to `/api/values` to 5 calls per hour: 
 ```json
 {
-"Endpoint": "get:/api/values",
-"Period": "1h",
-"Limit": 5
+ "Endpoint": "get:/api/values",
+ "Period": "1h",
+ "Limit": 5
 }
 ```
