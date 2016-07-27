@@ -150,6 +150,8 @@ The `ClientIdHeader` is used to extract the client id for white listing, if a cl
   }
 ```
 
+The IP filed supports IP v4 and v6 ranges like "192.168.0.0/24", "fe80::/10" and "192.168.0.0-192.168.0.255".
+
 ### Defining rate limit rules
 
 A rule is composed of an endpoint, a period and a limit. 
