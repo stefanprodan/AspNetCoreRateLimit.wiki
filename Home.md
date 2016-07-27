@@ -150,18 +150,20 @@ Period format is `{INT}{PERIOD_TYPE}`, you can use one of the following period t
 
 Limit format is `{LONG}`.
 
-Examples:
+**Examples**:
 
-Rate limit all endpoints to 5 calls per second: 
+Rate limit all endpoints to 2 calls per second: 
 ```json
 {
  "Endpoint": "*",
  "Period": "1s",
- "Limit": 5
+ "Limit": 2
 }
 ```
 
-Rate limit any call to `/api/values` to 5 calls per 15 minutes: 
+If, from the same IP, in the same second, you'll make 3 GET calls to api/values, the last call will get blocked. But if in the same second you call PUT api/values too, the request will go through because it's a different endpoint. When endpoint rate limiting is enabled each call is rate limited based on `{HTTP_Verb}{PATH}`. 
+
+Rate limit calls with any HTTP Verb to `/api/values` to 5 calls per 15 minutes: 
 ```json
 {
  "Endpoint": "*:/api/values",
@@ -178,3 +180,5 @@ Rate limit GET call to `/api/values` to 5 calls per hour:
  "Limit": 5
 }
 ```
+
+If, from the same IP, in one hour, you'll make 6 GET calls to api/values, the last call will get blocked. But if in the same hour you call GET api/values/1 too, the request will go through because it's a different endpoint.
