@@ -65,6 +65,7 @@ Instead of the in memory stores you should inject the distributed stores like th
 ```json
   "IpRateLimiting": {
     "EnableEndpointRateLimiting": false,
+    "StackBlockedRequests": false,
     "RealIpHeader": "X-Real-IP",
     "ClientIdHeader": "X-ClientId",
     "HttpStatusCode": 429,
@@ -160,7 +161,7 @@ Rate limit all endpoints to 5 calls per second:
 }
 ```
 
-Rate limit any call to `/api/values` to 5 calls per 15 minute: 
+Rate limit any call to `/api/values` to 5 calls per 15 minutes: 
 ```json
 {
 "Endpoint": "*:/api/values",
