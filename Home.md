@@ -229,3 +229,48 @@ The default logger emits the following information when a request gets rate limi
 info: KestrelRateLimit.IpRateLimitMiddleware[0]
       Request get:/api/values from IP 84.247.85.224 has been blocked, quota 2/1m exceeded by 3. Blocked by rule *:/api/value, TraceIdentifier 0HKTLISQQVV9D.
 ```
+
+### Update rate limits at runtime
+
+At application startup the IP rate limit rules defined in `appsettings.json` are loaded in cache by either `MemoryCacheClientPolicyStore` or `DistributedCacheIpPolicyStore` depending on what type of cache provider you are using. You can access the Ip policy store inside a controller and modify the IP rules like so:
+
+```cs
+public class IpRateLimitController : Controller
+{
+	private readonly IpRateLimitOptions _options;
+	private readonly IIpPolicyStore _ipPolicyStore;
+
+	public IpRateLimitController(IOptions<IpRateLimitOptions> optionsAccessor, IIpPolicyStore ipPolicyStore)
+	{
+		_options = optionsAccessor.Value;
+		_ipPolicyStore = ipPolicyStore;
+	}
+
+	[HttpGet]
+	public IpRateLimitPolicies Get()
+	{
+		return _ipPolicyStore.Get(_options.IpPolicyPrefix);
+	}
+
+	[HttpPost]
+	public void Post()
+	{
+		var pol = _ipPolicyStore.Get(_options.IpPolicyPrefix);
+
+		pol.IpRules.Add(new IpRateLimitPolicy
+		{
+			Ip = "8.8.4.4",
+			Rules = new List<RateLimitRule>(new RateLimitRule[] {
+				new RateLimitRule {
+					Endpoint = "*:/api/testupdate",
+					Limit = 100,
+					Period = "1d" }
+			})
+		});
+
+		_ipPolicyStore.Set(_options.IpPolicyPrefix, pol);
+	}
+}
+```
+
+This way you can store the IP rate limits in a database and push them in cache after each app start.
