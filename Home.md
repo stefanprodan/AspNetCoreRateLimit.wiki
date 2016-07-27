@@ -194,3 +194,13 @@ Rate limit GET call to `/api/values` to 5 calls per hour:
 ```
 
 If, from the same IP, in one hour, you'll make 6 GET calls to api/values, the last call will get blocked. But if in the same hour you call GET api/values/1 too, the request will go through because it's a different endpoint.
+
+### Logging
+
+By default blocked request are logged using `Microsoft.Extensions.Logging.ILogger`, if you want to implement your own logging you can override the `IpRateLimitMiddleware.LogBlockedRequest`.
+The default logger emits the following information when a request gets rate limited:
+
+```
+info: KestrelRateLimit.IpRateLimitMiddleware[0]
+      Request get:/api/values from IP 84.247.85.224 has been blocked, quota 2/1m exceeded by 3. Blocked by rule *:/api/value, TraceIdentifier 0HKTLISQQVV9D.
+```
