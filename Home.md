@@ -5,7 +5,7 @@ KestrelRateLimit is an ASP.NET Core rate limiting solution designed to control t
 
 KestrelRateLimit targets .NET Framework 4.6 and .NET Standard 1.6. The package has the following dependencies: Microsoft.AspNetCore.Mvc 1.0 and NETStandard.Library 1.6.
 
-### IpRateLimitMiddleware
+### IP rate limiting
 
 - [Setup and configuration](https://github.com/stefanprodan/KestrelRateLimit/wiki/IpRateLimitMiddleware#setup)
 - [Defining rate limit rules](https://github.com/stefanprodan/KestrelRateLimit/wiki/IpRateLimitMiddleware#defining-rate-limit-rules)
