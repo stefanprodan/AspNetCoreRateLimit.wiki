@@ -198,7 +198,7 @@ If, from the same IP, in one hour, you'll make 6 GET calls to api/values, the la
 ### Behavior
 
 When a client make a HTTP call the IpRateLimitMiddleware does the following: 
-- extracts the IP, Client id, HTTP verb and URL from the request object
+- extracts the IP, Client id, HTTP verb and URL from the request object, if you want to implement your own extraction logic you can override the `IpRateLimitMiddleware.SetIdentity`
 - searches for the IP, Client id and URL in the white lists, if any matches then no action is taken
 - searches in the IP rules for a match, all rules that apply are grouped by period, for each period the most restrictive rule is used
 - searches in the General rules for a match, if a general rule that matches has a defined period that is not present in the IP rules then this general rule is also used
@@ -212,7 +212,7 @@ Retry-After: 58
 Content: API calls quota exceeded! maximum admitted 2 per 1m.
 ```
 
-You can customize the response by changing these options `HttpStatusCode` and `QuotaExceededMessage`, if you want to implement your own response you can override the `IpRateLimitMiddleware.ReturnQuotaExceededResponse`.
+You can customize the response by changing these options `HttpStatusCode` and `QuotaExceededMessage`, if you want to implement your own response you can override the `IpRateLimitMiddleware.ReturnQuotaExceededResponse`. The `Retry-After` header value is expressed in seconds.
 
 If the request doesn't get rate limited then the longest period defined in the matching rules is used to compose the X-Rate-Limit headers, these headers are injected in the response:
 
