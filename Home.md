@@ -195,7 +195,32 @@ Rate limit GET call to `/api/values` to 5 calls per hour:
 
 If, from the same IP, in one hour, you'll make 6 GET calls to api/values, the last call will get blocked. But if in the same hour you call GET api/values/1 too, the request will go through because it's a different endpoint.
 
-### Logging
+### Behavior
+
+When a client make a HTTP call the IpRateLimitMiddleware does the following: 
+- extracts the IP, Client id, HTTP verb and URL from the request object
+- searches for the IP, Client id and URL in the white lists, if any matches then no action is taken
+- searches in the IP rules for a match, all rules that apply are grouped by period, for each period the most restrictive rule is used
+- searches in the General rules for a match, if a general rule that matches has a defined period that is not present in the IP rules then this general rule is also used
+- for each matching rule the rate limit counter is incremented, if the counter value is greater then the rule limit then the request gets blocked
+
+If the request gets blocked then the client receives a text response like this:
+
+```
+Status Code: 429
+Retry-After: 58
+Content: API calls quota exceeded! maximum admitted 2 per 1m.
+```
+
+You can customize the response by changing these options `HttpStatusCode` and `QuotaExceededMessage`, if you want to implement your own response you can override the `IpRateLimitMiddleware.ReturnQuotaExceededResponse`.
+
+If the request doesn't get rate limited then the longest period defined in the matching rules is used to compose the X-Rate-Limit headers, these headers are injected in the response:
+
+```
+X-Rate-Limit-Limit: the rate limit period (eg. 1m, 12h, 1d)
+X-Rate-Limit-Remaining: number of request remaining 
+X-Rate-Limit-Reset: UTC date time when the limits resets
+``` 
 
 By default blocked request are logged using `Microsoft.Extensions.Logging.ILogger`, if you want to implement your own logging you can override the `IpRateLimitMiddleware.LogBlockedRequest`.
 The default logger emits the following information when a request gets rate limited:
