@@ -1,6 +1,4 @@
-# IpRateLimitMiddleware
-
-### Setup
+### IpRateLimitMiddleware Setup
 
 **NuGet install**:
 
