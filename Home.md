@@ -138,3 +138,42 @@ Instead of the in memory stores you should inject the distributed stores like th
     ]
   }
 ```
+
+### Defining rate limit rules
+
+A rule is composed of an endpoint, a period and a limit. 
+
+Endpoint format is `{HTTP_Verb}:{PATH}`, you can target any HTTP verb by using the asterix symbol.
+
+Period format is `{INT}{PERIOD_TYPE}`, you can use one of the following period types: `s, m, h, d`.
+
+Limit format is `{LONG}`.
+
+Examples:
+
+Rate limit all endpoints to 5 calls per second: 
+```json
+{
+"Endpoint": "*",
+"Period": "1s",
+"Limit": 5
+}
+```
+
+Rate limit any call to `/api/values` to 5 calls per 15 minute: 
+```json
+{
+"Endpoint": "*:/api/values",
+"Period": "15m",
+"Limit": 5
+}
+```
+
+Rate limit GET call to `/api/values` to 5 calls per hour: 
+```json
+{
+"Endpoint": "get:/api/values",
+"Period": "1h",
+"Limit": 5
+}
+```
