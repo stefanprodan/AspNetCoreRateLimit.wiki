@@ -51,6 +51,15 @@ public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerF
 
 You should register the middleware before any other components except loggerFactory. 
 
+if you load balance your app you'll need to use `IDistributedCache` with Redis or SQLServer so that all kestrel instances will have the same rate limit store.
+Instead of the in memory stores you should inject the distributed stores like this:
+
+```cs
+	// inject counter and rules distributed cache stores
+	services.AddSingleton<IIpPolicyStore, DistributedCacheIpPolicyStore>();
+	services.AddSingleton<IRateLimitCounterStore,DistributedCacheRateLimitCounterStore>();
+```
+
 **Configuration and general rules appsettings.json**:
 
 ```json
