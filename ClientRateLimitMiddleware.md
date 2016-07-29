@@ -2,7 +2,7 @@
 
 **NuGet install**:
 
-`Install-Package KestrelRateLimit`
+`Install-Package AspNetCoreRateLimit`
 
 **Startup.cs code**:
 
@@ -211,7 +211,7 @@ By default blocked request are logged using `Microsoft.Extensions.Logging.ILogge
 The default logger emits the following information when a request gets rate limited:
 
 ```
-info: KestrelRateLimit.ClientRateLimitMiddleware[0]
+info: AspNetCoreRateLimit.ClientRateLimitMiddleware[0]
       Request get:/api/values from ClientId client-id-1 has been blocked, quota 2/1m exceeded by 3. Blocked by rule *:/api/value, TraceIdentifier 0HKTLISQQVV9D.
 ```
 
