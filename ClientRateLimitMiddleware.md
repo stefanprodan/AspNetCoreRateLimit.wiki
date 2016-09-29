@@ -204,8 +204,14 @@ If the request doesn't get rate limited then the longest period defined in the m
 ```
 X-Rate-Limit-Limit: the rate limit period (eg. 1m, 12h, 1d)
 X-Rate-Limit-Remaining: number of request remaining 
-X-Rate-Limit-Reset: UTC date time when the limits resets
+X-Rate-Limit-Reset: UTC date time (ISO 8601) when the limits resets
 ``` 
+
+A client can parse the `X-Rate-Limit-Reset` like this:
+
+```
+DateTime resetDate = DateTime.ParseExact(resetHeader, "o", DateTimeFormatInfo.InvariantInfo);
+```
 
 By default blocked request are logged using `Microsoft.Extensions.Logging.ILogger`, if you want to implement your own logging you can override the `ClientRateLimitMiddleware.LogBlockedRequest`.
 The default logger emits the following information when a request gets rate limited:
