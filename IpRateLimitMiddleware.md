@@ -219,6 +219,8 @@ A client can parse the `X-Rate-Limit-Reset` like this:
 DateTime resetDate = DateTime.ParseExact(resetHeader, "o", DateTimeFormatInfo.InvariantInfo);
 ```
 
+The X-Rate-Limit and Retry-After headers can be disabled by setting the `DisableRateLimitHeaders` option to `true` in appsettings.json.
+
 By default blocked request are logged using `Microsoft.Extensions.Logging.ILogger`, if you want to implement your own logging you can override the `IpRateLimitMiddleware.LogBlockedRequest`.
 The default logger emits the following information when a request gets rate limited:
 
