@@ -114,7 +114,7 @@ The `ClientIdHeader` is used to extract the client id, if a client id is present
         ]
       },
       {
-        "Client": "client-id-2",
+        "ClientId": "client-id-2",
         "Rules": [
           {
             "Endpoint": "*",
