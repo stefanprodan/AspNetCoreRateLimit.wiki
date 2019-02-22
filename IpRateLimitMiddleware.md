@@ -27,28 +27,33 @@ public void ConfigureServices(IServiceCollection services)
 
 	// Add framework services.
 	services.AddMvc();
+
+        // https://github.com/aspnet/Hosting/issues/793
+        // the IHttpContextAccessor service is not registered by default.
+        // the clientId/clientIp resolvers use it.
+        services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+        // configuration (resolvers, counter key builders)
+        services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
 }
 
-public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+public void Configure(IApplicationBuilder app, IHostingEnvironment env)
 {
-	loggerFactory.AddConsole(Configuration.GetSection("Logging"));
-	loggerFactory.AddDebug();
-
 	app.UseIpRateLimiting();
 
 	app.UseMvc();
 }
 ```
 
-You should register the middleware before any other components except loggerFactory. 
+You should register the middleware before any other components. 
 
-if you load balance your app you'll need to use `IDistributedCache` with Redis or SQLServer so that all kestrel instances will have the same rate limit store.
-Instead of the in memory stores you should inject the distributed stores like this:
+If you load-balance your app, you'll need to use `IDistributedCache` with Redis or SQLServer so that all kestrel instances will have the same rate limit store.
+Instead of the in-memory stores, you should inject the distributed stores like this:
 
 ```cs
-	// inject counter and rules distributed cache stores
-	services.AddSingleton<IIpPolicyStore, DistributedCacheIpPolicyStore>();
-	services.AddSingleton<IRateLimitCounterStore,DistributedCacheRateLimitCounterStore>();
+// inject counter and rules distributed cache stores
+services.AddSingleton<IIpPolicyStore, DistributedCacheIpPolicyStore>();
+services.AddSingleton<IRateLimitCounterStore,DistributedCacheRateLimitCounterStore>();
 ```
 
 **Configuration and general rules appsettings.json**:
@@ -88,15 +93,15 @@ Instead of the in memory stores you should inject the distributed stores like th
   }
 ```
 
-If `EnableEndpointRateLimiting` is set to `false` then the limits will apply globally and only rules that have as endpoint `*` will apply. For example if you set a limit of 5 calls per second, any HTTP call to any endpoint will count towards that limit. 
+If `EnableEndpointRateLimiting` is set to `false` then the limits will apply globally and only the rules that have as endpoint `*` will apply. For example, if you set a limit of 5 calls per second, any HTTP call to any endpoint will count towards that limit. 
 
-If `EnableEndpointRateLimiting` is set to `true` then the limits will apply for each endpoint as in `{HTTP_Verb}{PATH}`. For example if you set a limit of 5 calls per second for `*:/api/values` a client can call `GET /api/values` 5 times per second but also 5 times `PUT /api/values`. 
+If `EnableEndpointRateLimiting` is set to `true`, then the limits will apply for each endpoint as in `{HTTP_Verb}{PATH}`. For example if you set a limit of 5 calls per second for `*:/api/values` a client can call `GET /api/values` 5 times per second but also 5 times `PUT /api/values`. 
 
-If `StackBlockedRequests` is set to `false` rejected calls are not added to the throttle counter. If a client makes 3 requests per second and you've set a limit of one call per second, other limits like per minute or per day counters will only record the first call, the one that wasn't blocked. If you want rejected requests to count towards the other limits, you'll have to set `StackBlockedRequests` to `true`.
+If `StackBlockedRequests` is set to `false`, rejected calls are not added to the throttle counter. If a client makes 3 requests per second and you've set a limit of one call per second, other limits like per minute or per day counters will only record the first call, the one that wasn't blocked. If you want rejected requests to count towards the other limits, you'll have to set `StackBlockedRequests` to `true`.
 
 The `RealIpHeader` is used to extract the client IP when your Kestrel server is behind a reverse proxy, if your proxy uses a different header then `X-Real-IP` use this option to set it up.
 
-The `ClientIdHeader` is used to extract the client id for white listing, if a client id is present in this header and matches a value specified in ClientWhitelist then no rate limits are applied. 
+The `ClientIdHeader` is used to extract the client id for white listing. If a client id is present in this header and matches a value specified in ClientWhitelist then no rate limits are applied. 
 
 **Override general rules for specific IPs appsettings.json**:
 ```json
@@ -143,6 +148,26 @@ The `ClientIdHeader` is used to extract the client id for white listing, if a cl
 
 The IP field supports IP v4 and v6 values and ranges like "192.168.0.0/24", "fe80::/10" or "192.168.0.0-192.168.0.255".
 
+If you have static rate policies defined in the appsettings.json config file, then you need to seed them at application start-up:
+
+```C#
+public static async Task Main(string[] args)
+{
+    IWebHost webHost = CreateWebHostBuilder(args).Build();
+
+    using (var scope = webHost.Services.CreateScope())
+    {
+         // get the IpPolicyStore instance
+         var ipPolicyStore = scope.ServiceProvider.GetRequiredService<IIpPolicyStore>();
+
+         // seed IP data from appsettings
+         await ipPolicyStore.SeedAsync();
+    }
+
+    await webHost.RunAsync();
+}
+```
+
 ### Defining rate limit rules
 
 A rule is composed of an endpoint, a period and a limit. 
@@ -188,12 +213,28 @@ If, from the same IP, in one hour, you'll make 6 GET calls to api/values, the la
 
 ### Behavior
 
-When a client make a HTTP call the IpRateLimitMiddleware does the following: 
-- extracts the IP, Client id, HTTP verb and URL from the request object, if you want to implement your own extraction logic you can override the `IpRateLimitMiddleware.SetIdentity`
-- searches for the IP, Client id and URL in the white lists, if any matches then no action is taken
-- searches in the IP rules for a match, all rules that apply are grouped by period, for each period the most restrictive rule is used
-- searches in the General rules for a match, if a general rule that matches has a defined period that is not present in the IP rules then this general rule is also used
-- for each matching rule the rate limit counter is incremented, if the counter value is greater then the rule limit then the request gets blocked
+When a client makes a HTTP call, the `IpRateLimitMiddleware : RateLimitMiddleware<IpRateLimitProcessor>` does the following: 
+
+- extracts the IP, Client id, HTTP verb and URL from the request object, if you want to implement your own extraction logic you can override the `IpRateLimitMiddleware.ResolveIdentity` method or implement custom ip/client resolvers:
+
+```C#
+public class CustomRateLimitConfiguration : RateLimitConfiguration
+{
+    protected override void RegisterResolvers()
+    {
+    	base.RegisterResolvers();
+
+    	ClientResolvers.Add(new ClientQueryStringResolveContributor(HttpContextAccessor, ClientRateLimitOptions.ClientIdHeader));
+    }
+}
+```
+- searches for the IP, Client id and URL in the white lists, and if it matches any, then no action is taken.
+
+- searches in the IP rules for a match, all rules that apply are grouped by period, for each period the most restrictive rule being used.
+
+- searches in the General rules for a match, if a general rule that matches has a defined period that is not present in the IP rules, then this general rule is also used.
+
+- for each matching rule the rate limit counter is incremented, if the counter value is greater then the rule limit, then the request gets blocked.
 
 If the request gets blocked then the client receives a text response like this:
 
@@ -221,7 +262,7 @@ DateTime resetDate = DateTime.ParseExact(resetHeader, "o", DateTimeFormatInfo.In
 
 The X-Rate-Limit and Retry-After headers can be disabled by setting the `DisableRateLimitHeaders` option to `true` in appsettings.json.
 
-By default blocked request are logged using `Microsoft.Extensions.Logging.ILogger`, if you want to implement your own logging you can override the `IpRateLimitMiddleware.LogBlockedRequest`.
+By default, blocked request are logged using `Microsoft.Extensions.Logging.ILogger`, if you want to implement your own logging you can override the `IpRateLimitMiddleware.LogBlockedRequest`.
 The default logger emits the following information when a request gets rate limited:
 
 ```
