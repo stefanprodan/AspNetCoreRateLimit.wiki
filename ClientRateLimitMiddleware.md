@@ -27,28 +27,33 @@ public void ConfigureServices(IServiceCollection services)
 
 	// Add framework services.
 	services.AddMvc();
+
+        // https://github.com/aspnet/Hosting/issues/793
+        // the IHttpContextAccessor service is not registered by default.
+        // the clientId/clientIp resolvers use it.
+        services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+
+        // configuration (resolvers, counter key builders)
+        services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
 }
 
-public void Configure(IApplicationBuilder app, IHostingEnvironment env, ILoggerFactory loggerFactory)
+public void Configure(IApplicationBuilder app, IHostingEnvironment env)
 {
-	loggerFactory.AddConsole(Configuration.GetSection("Logging"));
-	loggerFactory.AddDebug();
-
 	app.UseClientRateLimiting();
 
 	app.UseMvc();
 }
 ```
 
-You should register the middleware before any other components except loggerFactory. 
+You should register the middleware before any other components. 
 
-if you load balance your app you'll need to use `IDistributedCache` with Redis or SQLServer so that all kestrel instances will have the same rate limit store.
-Instead of the in memory stores you should inject the distributed stores like this:
+If you load-balance your app, you'll need to use `IDistributedCache` with Redis or SQLServer so that all kestrel instances will have the same rate limit store.
+Instead of the in-memory stores you should inject the distributed stores like this:
 
 ```cs
-	// inject counter and rules distributed cache stores
-	services.AddSingleton<IClientPolicyStore, DistributedCacheClientPolicyStore>();
-	services.AddSingleton<IRateLimitCounterStore,DistributedCacheRateLimitCounterStore>();
+// inject counter and rules distributed cache stores
+services.AddSingleton<IClientPolicyStore, DistributedCacheClientPolicyStore>();
+services.AddSingleton<IRateLimitCounterStore,DistributedCacheRateLimitCounterStore>();
 ```
 
 **Configuration and general rules appsettings.json**:
@@ -86,11 +91,11 @@ Instead of the in memory stores you should inject the distributed stores like th
   }
 ```
 
-If `EnableEndpointRateLimiting` is set to `false` then the limits will apply globally and only rules that have as endpoint `*` will apply. For example if you set a limit of 5 calls per second, any HTTP call to any endpoint will count towards that limit. 
+If `EnableEndpointRateLimiting` is set to `false`, then the limits will apply globally and only the rules that have as endpoint `*` will apply. For example if you set a limit of 5 calls per second, any HTTP call to any endpoint will count towards that limit. 
 
-If `EnableEndpointRateLimiting` is set to `true` then the limits will apply for each endpoint as in `{HTTP_Verb}{PATH}`. For example if you set a limit of 5 calls per second for `*:/api/values` a client can call `GET /api/values` 5 times per second but also 5 times `PUT /api/values`. 
+If `EnableEndpointRateLimiting` is set to `true`, then the limits will apply for each endpoint as in `{HTTP_Verb}{PATH}`. For example if you set a limit of 5 calls per second for `*:/api/values` a client can call `GET /api/values` 5 times per second but also 5 times `PUT /api/values`. 
 
-If `StackBlockedRequests` is set to `false` rejected calls are not added to the throttle counter. If a client makes 3 requests per second and you've set a limit of one call per second, other limits like per minute or per day counters will only record the first call, the one that wasn't blocked. If you want rejected requests to count towards the other limits, you'll have to set `StackBlockedRequests` to `true`.
+If `StackBlockedRequests` is set to `false`, rejected calls are not added to the throttle counter. If a client makes 3 requests per second and you've set a limit of one call per second, other limits like per minute or per day counters will only record the first call, the one that wasn't blocked. If you want rejected requests to count towards the other limits, you'll have to set `StackBlockedRequests` to `true`.
 
 The `ClientIdHeader` is used to extract the client id, if a client id is present in this header and matches a value specified in ClientWhitelist then no rate limits are applied. 
 
@@ -135,6 +140,26 @@ The `ClientIdHeader` is used to extract the client id, if a client id is present
       }
     ]
   }
+```
+
+You need to seed these application settings at start-up:
+
+```C#
+public static async Task Main(string[] args)
+{
+    IWebHost webHost = CreateWebHostBuilder(args).Build();
+
+    using (var scope = webHost.Services.CreateScope())
+    {
+         // get the IpPolicyStore instance
+         var ipPolicyStore = scope.ServiceProvider.GetRequiredService<IIpPolicyStore>();
+
+         // seed IP data from appsettings
+         await ipPolicyStore.SeedAsync();
+    }
+
+    await webHost.RunAsync();
+}
 ```
 
 ### Defining rate limit rules
@@ -182,8 +207,22 @@ If in one hour, a client makes 6 GET calls to api/values, the last call will get
 
 ### Behavior
 
-When a client make a HTTP call the ClientRateLimitMiddleware does the following: 
-- extracts the Client id, HTTP verb and URL from the request object, if you want to implement your own extraction logic you can override the `ClientRateLimitMiddleware.SetIdentity`
+When a client make a HTTP call the `ClientRateLimitMiddleware : RateLimitMiddleware<ClientRateLimitProcessor>` does the following: 
+
+- extracts the Client id, HTTP verb and URL from the request object, if you want to implement your own extraction logic you can override the `ClientRateLimitMiddleware.ResolveIdentity` method or implement custom ip/client resolvers:
+
+```C#
+public class CustomRateLimitConfiguration : RateLimitConfiguration
+{
+    protected override void RegisterResolvers()
+    {
+    	base.RegisterResolvers();
+
+    	ClientResolvers.Add(new ClientQueryStringResolveContributor(HttpContextAccessor, ClientRateLimitOptions.ClientIdHeader));
+    }
+}
+```
+
 - searches for the Client id and URL in the white lists, if any matches then no action is taken
 - searches in the Client rules for a match, all rules that apply are grouped by period, for each period the most restrictive rule is used
 - searches in the General rules for a match, if a general rule that matches has a defined period that is not present in the Client rules then this general rule is also used
