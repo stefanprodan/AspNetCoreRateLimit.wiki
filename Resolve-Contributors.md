@@ -44,7 +44,7 @@ public class CustomRateLimitConfiguration : RateLimitConfiguration
 }
 ```
 
-Then, you just need to add it to dependency container:
+Then, you just need to add it to the dependency container:
 
 ```C#
 services.AddSingleton<IRateLimitConfiguration, CustomRateLimitConfiguration>();
