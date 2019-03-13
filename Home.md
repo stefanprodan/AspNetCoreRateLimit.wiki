@@ -30,3 +30,4 @@ AspNetCoreRateLimit targets `netstandard2.0`. The package has the following depe
 ### Advanced configuration
 
 - [IP / ClientId Resolve Contributors](https://github.com/stefanprodan/AspNetCoreRateLimit/wiki/Resolve-Contributors)
+- [Quota Exceeded Response Customization](https://github.com/stefanprodan/AspNetCoreRateLimit/wiki/Quota-exceeded-response)
