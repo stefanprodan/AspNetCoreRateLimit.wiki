@@ -1,5 +1,7 @@
 If you load-balance your app, you'll need to use `IDistributedCache` with Redis or SQLServer so that all app instances will have the same rate limit counter store.
 
+* Before going down this path you should know that there's a concurrency issue being discussed here: https://github.com/stefanprodan/AspNetCoreRateLimit/issues/83
+
 ## Solution 1
 
 - Use the distributed implementations in `Startup.cs`:
