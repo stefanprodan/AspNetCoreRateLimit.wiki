@@ -111,18 +111,18 @@ public class RedisRateLimitCounterStore : IRateLimitCounterStore
         cancellationToken.ThrowIfCancellationRequested();
 
         _ = await TryRedisCommandAsync(
-        async () =>
-        {
-            await RedisDatabase.StringSetAsync(id, JsonConvert.SerializeObject(entry.Value), expirationTime);
+            async () =>
+            {
+                await RedisDatabase.StringSetAsync(id, JsonConvert.SerializeObject(entry.Value), expirationTime);
 
-            return true;
-        },
-        async () =>
-        {
-            await _memoryCacheStore.SetAsync(id, entry, expirationTime, cancellationToken);
+                return true;
+            },
+            async () =>
+            {
+                await _memoryCacheStore.SetAsync(id, entry, expirationTime, cancellationToken);
 
-            return true;
-        });
+                return true;
+            });
     }
 
     private async Task<T> TryRedisCommandAsync<T>(Func<Task<T>> command, Func<Task<T>> fallbackCommand)
