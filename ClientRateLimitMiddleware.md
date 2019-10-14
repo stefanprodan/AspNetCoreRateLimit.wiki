@@ -151,11 +151,11 @@ public static async Task Main(string[] args)
 
     using (var scope = webHost.Services.CreateScope())
     {
-         // get the IpPolicyStore instance
-         var ipPolicyStore = scope.ServiceProvider.GetRequiredService<IIpPolicyStore>();
+         // get the ClientPolicyStore instance
+         var clientPolicyStore = scope.ServiceProvider.GetRequiredService<IClientPolicyStore>();
 
-         // seed IP data from appsettings
-         await ipPolicyStore.SeedAsync();
+         // seed client data from appsettings
+         await clientPolicyStore.SeedAsync();
     }
 
     await webHost.RunAsync();
