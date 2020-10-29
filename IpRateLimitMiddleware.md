@@ -181,6 +181,7 @@ Limit format is `{LONG}`.
 **Examples**:
 
 Rate limit all endpoints to 2 calls per second: 
+
 Wildcard:
 ```json
 {
@@ -189,6 +190,7 @@ Wildcard:
  "Limit": 2
 }
 ```
+
 Regex:
 ```json
 {
@@ -201,6 +203,7 @@ Regex:
 If, from the same IP, in the same second, you'll make 3 GET calls to api/values, the last call will get blocked. But if in the same second you call PUT api/values too, the request will go through because it's a different endpoint. When endpoint rate limiting is enabled each call is rate limited based on `{HTTP_Verb}{PATH}`. 
 
 Rate limit calls with any HTTP Verb to `/api/values` to 5 calls per 15 minutes: 
+
 Wildcard:
 ```json
 {
@@ -209,6 +212,7 @@ Wildcard:
  "Limit": 5
 }
 ```
+
 Regex:
 ```json
 {
