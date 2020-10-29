@@ -5,10 +5,11 @@ AspNetCoreRateLimit is an ASP.NET Core rate limiting solution designed to contro
 AspNetCoreRateLimit targets `netstandard2.0`. The package has the following dependencies:
 
 ```xml
-<PackageReference Include="Microsoft.AspNetCore.Http" Version="2.2.2" />
-<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="2.2.0" />
-<PackageReference Include="Microsoft.Extensions.Logging" Version="2.2.0" />
-<PackageReference Include="Newtonsoft.Json" Version="12.0.1" />
+<PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.2.0" />
+<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="3.1.9" />
+<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="3.1.9" />
+<PackageReference Include="Microsoft.Extensions.Options" Version="3.1.9" />
+<PackageReference Include="Newtonsoft.Json" Version="12.0.3" />
 ```
 
 [Version 3.0.0 Breaking Changes](https://github.com/stefanprodan/AspNetCoreRateLimit/wiki/Version-3.0.0-Breaking-Changes)
