@@ -20,6 +20,14 @@ Microsoft.Extensions.Options (>= 2.2.0)
 Newtonsoft.Json (>= 12.0.3)
 ```
 
+```xml
+.NET 5.0
+Microsoft.Extensions.Caching.Abstractions (>= 5.0.0)
+Microsoft.Extensions.Logging.Abstractions (>= 5.0.0)
+Microsoft.Extensions.Options (>= 5.0.0)
+Newtonsoft.Json (>= 12.0.3)
+```
+
 [Version 3.0.0 Breaking Changes](https://github.com/stefanprodan/AspNetCoreRateLimit/wiki/Version-3.0.0-Breaking-Changes)
 
 ### Rate limiting based on client IP
