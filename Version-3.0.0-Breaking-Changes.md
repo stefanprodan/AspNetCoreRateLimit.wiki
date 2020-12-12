@@ -30,14 +30,9 @@ public static async Task Main(string[] args)
 }
 ```
 
-- We have to register two new services in `Startup.cs`:
+- We have to register the rate limit configuration in `Startup.cs`:
 
 ```C#
-// https://github.com/aspnet/Hosting/issues/793
-// the IHttpContextAccessor service is not registered by default.
-// the clientId/clientIp resolvers use it.
-services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
-
 // configure the resolvers
 services.AddSingleton<IRateLimitConfiguration, RateLimitConfiguration>();
 ```
