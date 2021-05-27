@@ -9,15 +9,15 @@ AspNetCoreRateLimit targets both `netstandard2.0` & `netcoreapp3.1`. The package
 Microsoft.Extensions.Caching.Abstractions (>= 3.1.9)
 Microsoft.Extensions.Logging.Abstractions (>= 3.1.9)
 Microsoft.Extensions.Options (>= 3.1.9)
-Newtonsoft.Json (>= 12.0.3)
+Newtonsoft.Json (>= 13.0.1)
 ```
 ```xml
 .NETStandard 2.0
-Microsoft.AspNetCore.Http.Abstractions (>= 2.2.0)
-Microsoft.Extensions.Caching.Abstractions (>= 2.2.0)
-Microsoft.Extensions.Logging.Abstractions (>= 2.2.0)
-Microsoft.Extensions.Options (>= 2.2.0)
-Newtonsoft.Json (>= 12.0.3)
+Microsoft.AspNetCore.Http.Abstractions (>= 2.1.0)
+Microsoft.Extensions.Caching.Abstractions (>= 2.1.0)
+Microsoft.Extensions.Logging.Abstractions (>= 2.1.0)
+Microsoft.Extensions.Options (>= 2.1.0)
+Newtonsoft.Json (>= 13.0.1)
 ```
 
 ```xml
@@ -25,8 +25,10 @@ Newtonsoft.Json (>= 12.0.3)
 Microsoft.Extensions.Caching.Abstractions (>= 5.0.0)
 Microsoft.Extensions.Logging.Abstractions (>= 5.0.0)
 Microsoft.Extensions.Options (>= 5.0.0)
-Newtonsoft.Json (>= 12.0.3)
+Newtonsoft.Json (>= 13.0.1)
 ```
+
+Version 4.0.0 Breaking Changes - TODO
 
 [Version 3.0.0 Breaking Changes](https://github.com/stefanprodan/AspNetCoreRateLimit/wiki/Version-3.0.0-Breaking-Changes)
 
