@@ -22,8 +22,10 @@ public void ConfigureServices(IServiceCollection services)
 	services.Configure<IpRateLimitPolicies>(Configuration.GetSection("IpRateLimitPolicies"));
 
 	// inject counter and rules stores
-	services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
-	services.AddSingleton<IRateLimitCounterStore, MemoryCacheRateLimitCounterStore>();
+	services.AddInMemoryRateLimiting();
+        //services.AddDistributedRateLimiting<AsyncKeyLockProcessingStrategy>();
+        //services.AddDistributedRateLimiting<RedisProcessingStrategy>();
+        //services.AddRedisRateLimiting();
 
 	// Add framework services.
 	services.AddMvc();
