@@ -22,8 +22,10 @@ public void ConfigureServices(IServiceCollection services)
 	services.Configure<ClientRateLimitPolicies>(Configuration.GetSection("ClientRateLimitPolicies"));
 
 	// inject counter and rules stores
-	services.AddSingleton<IClientPolicyStore, MemoryCacheClientPolicyStore>();
-	services.AddSingleton<IRateLimitCounterStore, MemoryCacheRateLimitCounterStore>();
+        services.AddInMemoryRateLimiting();
+        //services.AddDistributedRateLimiting<AsyncKeyLockProcessingStrategy>();
+        //services.AddDistributedRateLimiting<RedisProcessingStrategy>();
+        //services.AddRedisRateLimiting();
 
 	// Add framework services.
 	services.AddMvc();
