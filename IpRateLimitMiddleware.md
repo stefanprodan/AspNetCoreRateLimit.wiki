@@ -4,6 +4,8 @@
 
 `Install-Package AspNetCoreRateLimit`
 
+`Install-Package AspNetCoreRateLimit.Redis`
+
 **Startup.cs code**:
 
 ```cs
