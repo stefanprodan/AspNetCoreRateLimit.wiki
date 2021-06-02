@@ -1,3 +1,24 @@
+### New Version 4 (more details here: https://github.com/stefanprodan/AspNetCoreRateLimit/issues/83):
+
+- Install the Redis extension NuGet package:
+
+`Install-Package AspNetCoreRateLimit.Redis`
+
+- Register the ConnectionMultiplexer and the rate limiting stores in `Startup.cs`:
+```C#
+var redisOptions = ConfigurationOptions.Parse(Configuration["ConnectionStrings:Redis"]);
+services.AddSingleton<IConnectionMultiplexer>(provider => ConnectionMultiplexer.Connect(redisOptions));
+
+services.AddRedisRateLimiting();
+```
+
+
+
+***
+
+
+### Old Version 3:
+
 If you load-balance your app, you'll need to use `IDistributedCache` with Redis or SQLServer so that all app instances will have the same rate limit counter store.
 
 * Before going down this path you should know that there's a concurrency issue being discussed here: https://github.com/stefanprodan/AspNetCoreRateLimit/issues/83
